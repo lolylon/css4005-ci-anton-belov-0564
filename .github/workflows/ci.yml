@@ -139,5 +139,10 @@ jobs:
           cd ..
           ./scripts/deploy-app.sh
       - name: Rollback hint on failure
-        if: failure() && env.skip != 'true'
-        run: echo "Rollback: kubectl -n campus-app rollout undo deployment/campus-app"
+        if: failure()
+        run: |
+          if [ "${{ env.skip }}" = "true" ]; then
+            echo "Deploy was skipped (no AWS_ROLE_ARN); nothing to roll back."
+            exit 0
+          fi
+          echo "Rollback: kubectl -n campus-app rollout undo deployment/campus-app"
