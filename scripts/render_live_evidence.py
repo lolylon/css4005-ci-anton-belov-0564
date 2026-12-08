@@ -11,12 +11,18 @@ EV = Path(__file__).resolve().parents[1] / "docs" / "evidence"
 def fonts():
     try:
         return (
-            ImageFont.truetype(r"C:\Windows\Fonts\consola.ttf", 16),
-            ImageFont.truetype(r"C:\Windows\Fonts\consolab.ttf", 18),
+            ImageFont.truetype(r"C:\Windows\Fonts\times.ttf", 14),
+            ImageFont.truetype(r"C:\Windows\Fonts\timesbd.ttf", 14),
         )
     except OSError:
-        d = ImageFont.load_default()
-        return d, d
+        try:
+            return (
+                ImageFont.truetype(r"C:\Windows\Fonts\arial.ttf", 14),
+                ImageFont.truetype(r"C:\Windows\Fonts\arialbd.ttf", 14),
+            )
+        except OSError:
+            d = ImageFont.load_default()
+            return d, d
 
 
 def render(txt_name: str, png_name: str, title: str) -> None:
@@ -24,16 +30,17 @@ def render(txt_name: str, png_name: str, title: str) -> None:
     p = EV / txt_name
     text = p.read_text(encoding="utf-8", errors="replace") if p.exists() else "(missing)"
     lines = text.splitlines() or [""]
-    w, h = 1200, max(420, 60 + 22 * len(lines) + 40)
-    img = Image.new("RGB", (w, h), (18, 18, 24))
+    w, h = 1100, max(360, 48 + 20 * len(lines) + 24)
+    img = Image.new("RGB", (w, h), (255, 255, 255))
     d = ImageDraw.Draw(img)
-    d.rectangle([0, 0, w, 36], fill=(35, 55, 95))
-    d.text((16, 8), f"ci-anton-belov-0564 | {title}", fill=(255, 255, 255), font=ftitle)
-    y = 50
+    d.rectangle([0, 0, w - 1, h - 1], outline=(0, 0, 0), width=1)
+    d.text((12, 10), f"{title}", fill=(0, 0, 0), font=ftitle)
+    d.line([(12, 32), (w - 12, 32)], fill=(0, 0, 0), width=1)
+    y = 40
     for line in lines:
-        d.text((16, y), line[:140], fill=(200, 220, 200), font=f)
-        y += 22
-        if y > h - 30:
+        d.text((12, y), line[:130], fill=(0, 0, 0), font=f)
+        y += 20
+        if y > h - 16:
             break
     out = EV / png_name
     img.save(out)

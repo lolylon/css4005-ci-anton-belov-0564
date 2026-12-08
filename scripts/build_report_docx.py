@@ -4,102 +4,129 @@
 from pathlib import Path
 
 from docx import Document
-from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.oxml import OxmlElement
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_LINE_SPACING
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 
 OUT = Path(__file__).resolve().parents[1] / "REPORT.docx"
 PREFIX = "ci-anton-belov-0564"
+FONT = "Times New Roman"
+BLACK = RGBColor(0, 0, 0)
 
 
-def set_cell_shading(cell, color_hex: str) -> None:
-    shading = OxmlElement("w:shd")
-    shading.set(qn("w:fill"), color_hex)
-    shading.set(qn("w:val"), "clear")
-    cell._tePr = cell._tc.get_or_add_tcPr()
-    cell._tc.get_or_add_tcPr().append(shading)
+def set_run_font(run, size_pt: float = 12, bold: bool = False) -> None:
+    run.font.name = FONT
+    rpr = run._element.get_or_add_rPr()
+    rFonts = rpr.get_or_add_rFonts()
+    rFonts.set(qn("w:ascii"), FONT)
+    rFonts.set(qn("w:hAnsi"), FONT)
+    rFonts.set(qn("w:eastAsia"), FONT)
+    run.font.size = Pt(size_pt)
+    run.bold = bold
+    run.italic = False
+    run.font.color.rgb = BLACK
+
+
+def style_paragraph(paragraph, size_pt: float = 12, bold: bool = False, center: bool = False) -> None:
+    if center:
+        paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    pf = paragraph.paragraph_format
+    pf.space_after = Pt(6)
+    pf.space_before = Pt(0)
+    pf.line_spacing_rule = WD_LINE_SPACING.SINGLE
+    for run in paragraph.runs:
+        set_run_font(run, size_pt=size_pt, bold=bold)
+
+
+def set_doc_defaults(doc: Document) -> None:
+    style = doc.styles["Normal"]
+    style.font.name = FONT
+    style.font.size = Pt(12)
+    style.font.color.rgb = BLACK
+    style._element.rPr.rFonts.set(qn("w:eastAsia"), FONT)
+    for name, size in (("Title", 16), ("Heading 1", 14), ("Heading 2", 13), ("Heading 3", 12)):
+        if name not in doc.styles:
+            continue
+        hs = doc.styles[name]
+        hs.font.name = FONT
+        hs.font.size = Pt(size)
+        hs.font.bold = True
+        hs.font.color.rgb = BLACK
+        hs.font.italic = False
+        try:
+            hs._element.rPr.rFonts.set(qn("w:ascii"), FONT)
+            hs._element.rPr.rFonts.set(qn("w:hAnsi"), FONT)
+            hs._element.rPr.rFonts.set(qn("w:eastAsia"), FONT)
+        except Exception:
+            pass
 
 
 def add_screenshot_block(doc: Document, title: str, how: str, explanation: str, evidence_file: str) -> None:
-    doc.add_heading(title, level=3)
+    h = doc.add_heading(title, level=3)
+    style_paragraph(h, size_pt=12, bold=True)
 
     p = doc.add_paragraph()
-    run = p.add_run("What I did / command:")
-    run.bold = True
-    doc.add_paragraph(how)
+    run = p.add_run("Action:")
+    set_run_font(run, bold=True)
+    p2 = doc.add_paragraph(how)
+    style_paragraph(p2)
 
     evidence_path = Path(__file__).resolve().parents[1] / "docs" / "evidence" / evidence_file
     if evidence_path.exists() and evidence_path.suffix.lower() in {".png", ".jpg", ".jpeg"}:
         pic = doc.add_paragraph()
         pic.alignment = WD_ALIGN_PARAGRAPH.CENTER
         run = pic.add_run()
-        run.add_picture(str(evidence_path), width=Cm(15.5))
+        run.add_picture(str(evidence_path), width=Cm(14))
         cap = doc.add_paragraph()
-        cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
         cr = cap.add_run(f"Figure: docs/evidence/{evidence_file}")
-        cr.italic = True
-        cr.font.size = Pt(9)
-        cr.font.color.rgb = RGBColor(0x66, 0x66, 0x66)
+        set_run_font(cr, size_pt=10)
+        style_paragraph(cap, size_pt=10, center=True)
     else:
-        box = doc.add_paragraph()
-        box.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        run = box.add_run(
-            f"[ PASTE SCREENSHOT HERE ]\n"
-            f"File hint: docs/evidence/{evidence_file}\n"
-            f"Must show prefix «{PREFIX}» in the UI or command output."
-        )
-        run.italic = True
-        run.font.color.rgb = RGBColor(0x66, 0x66, 0x66)
-        run.font.size = Pt(11)
-
-        table = doc.add_table(rows=1, cols=1)
-        table.style = "Table Grid"
-        cell = table.rows[0].cells[0]
-        cell.text = (
-            f"\n\n          >>> INSERT IMAGE: {evidence_file} <<<\n"
-            f"          (AWS Console / terminal / kubectl / browser)\n\n"
-        )
-        set_cell_shading(cell, "FFF3CD")
-    doc.add_paragraph()
+        miss = doc.add_paragraph(f"[screenshot missing: docs/evidence/{evidence_file}]")
+        style_paragraph(miss)
 
     p = doc.add_paragraph()
-    run = p.add_run("What happened (explanation):")
-    run.bold = True
-    doc.add_paragraph(explanation)
-    doc.add_paragraph("—" * 40)
+    run = p.add_run("Explanation:")
+    set_run_font(run, bold=True)
+    p3 = doc.add_paragraph(explanation)
+    style_paragraph(p3)
 
 
 def add_table(doc: Document, headers: list[str], rows: list[list[str]]) -> None:
     table = doc.add_table(rows=1 + len(rows), cols=len(headers))
     table.style = "Table Grid"
     for i, h in enumerate(headers):
-        table.rows[0].cells[i].text = h
-        for p in table.rows[0].cells[i].paragraphs:
+        cell = table.rows[0].cells[i]
+        cell.text = h
+        for p in cell.paragraphs:
             for r in p.runs:
-                r.bold = True
+                set_run_font(r, bold=True)
     for r_i, row in enumerate(rows):
         for c_i, val in enumerate(row):
-            table.rows[r_i + 1].cells[c_i].text = val
+            cell = table.rows[r_i + 1].cells[c_i]
+            cell.text = val
+            for p in cell.paragraphs:
+                for r in p.runs:
+                    set_run_font(r)
     doc.add_paragraph()
 
 
 def build() -> None:
     doc = Document()
+    set_doc_defaults(doc)
     section = doc.sections[0]
-    section.top_margin = Cm(1.5)
-    section.bottom_margin = Cm(1.5)
-    section.left_margin = Cm(2)
-    section.right_margin = Cm(2)
+    section.top_margin = Cm(2)
+    section.bottom_margin = Cm(2)
+    section.left_margin = Cm(2.5)
+    section.right_margin = Cm(2.5)
 
     title = doc.add_heading("CSS4005 Final Project Report", level=0)
-    title.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    style_paragraph(title, size_pt=16, bold=True, center=True)
     sub = doc.add_paragraph(
-        "Library books platform · AWS · resource prefix ci-anton-belov-0564\n"
-        "Format: for each step — action, screenshot, explanation underneath.\n"
-        "Submit as PDF (Word → Save As → PDF). Keep these section headings (rubric)."
+        "Library books platform on AWS. Resource prefix: ci-anton-belov-0564.\n"
+        "Each section: action, screenshot, short explanation."
     )
-    sub.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    style_paragraph(sub, center=True)
 
     # --- 0 Cover ---
     doc.add_heading("0. Cover", level=1)
@@ -110,10 +137,10 @@ def build() -> None:
             ["Student", "Anton Belov (0564)"],
             ["Course / stream", "CSS4005"],
             ["Track", "AWS (own account)"],
-            ["Region / zones", "us-east-1 · us-east-1a, us-east-1b"],
+            ["Region / zones", "us-east-1, us-east-1a, us-east-1b"],
             ["Repository", "https://github.com/lolylon/css4005-ci-anton-belov-0564"],
-            ["Demo video (if torn down)", "N/A — full evidence screenshots in this report + GitHub docs/evidence"],
-            ["Submission date", "2026-11-13 (platform live) · report finalized 2026-12-08"],
+            ["Demo video (if torn down)", "N/A (screenshots in this report and docs/evidence)"],
+            ["Submission date", "2026-11-13 (live deploy); report 2026-12-08"],
         ],
     )
 
@@ -551,18 +578,27 @@ def build() -> None:
         "Next: HA k3s servers, in-cluster Prometheus scrape of /metrics, automated failover parameter swap."
     )
     doc.add_paragraph(
-        "Sources: course final-project PDF/rubric/template; AWS/k3s/MySQL docs; AI assistant (Cursor) used to scaffold "
-        "Terraform and this report — I reviewed the design and can explain every file at defense."
+        "Sources: course PDF and rubric, AWS docs, k3s docs, MySQL docs. "
+        "I used Cursor as a helper for scaffolding. I reviewed the design and can explain the files at defense."
     )
 
-    doc.add_heading("Evidence notes", level=1)
-    doc.add_paragraph(
-        "Live AWS window (2026-11-13): platform was applied, drills run (self-heal, load/HPA, drain, zone, "
-        "password policy, restore ~2s, alarms ALARM→OK, SNS confirm), then terraform destroy for the $15 budget. "
-        "Screenshots under docs/evidence/ include console captures and CLI dumps from that window; "
-        "a few checklist panels were regenerated from IaC after teardown where a console PNG was not saved. "
-        "Regenerate this Word file: py -3 scripts/build_report_docx.py → Save As PDF for submission."
+    doc.add_heading("Notes", level=1)
+    notes = doc.add_paragraph(
+        "The platform was deployed on 2026-11-13. Drills (self-heal, load/HPA, drain, zone, password policy, "
+        "restore about 2 seconds, alarms ALARM then OK, SNS) were done, then terraform destroy for the $15 budget. "
+        "Evidence files are in docs/evidence/."
     )
+    style_paragraph(notes)
+
+    for p in doc.paragraphs:
+        for run in p.runs:
+            if run.font.name != FONT or run.font.color.rgb != BLACK:
+                name = run.font.name or FONT
+                size = run.font.size.pt if run.font.size else 12
+                bold = bool(run.bold)
+                set_run_font(run, size_pt=size, bold=bold)
+                if name and name != FONT:
+                    set_run_font(run, size_pt=size, bold=bold)
 
     doc.save(OUT)
     print(f"Wrote {OUT}")

@@ -11,36 +11,30 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "evidence"
 PREFIX = "ci-anton-belov-0564"
 
-# Colors
-BG = (18, 18, 24)
-PANEL = (28, 30, 40)
-FG = (230, 230, 235)
-DIM = (150, 155, 170)
-GREEN = (80, 200, 120)
-YELLOW = (240, 200, 80)
-RED = (230, 90, 90)
-BLUE = (100, 160, 255)
-ORANGE = (255, 170, 80)
+# Plain black-on-white (student report style)
+BG = (255, 255, 255)
+FG = (0, 0, 0)
+DIM = (0, 0, 0)
 WHITE = (255, 255, 255)
-LIGHT_BG = (248, 249, 252)
-LIGHT_FG = (30, 30, 40)
-LIGHT_BORDER = (200, 205, 215)
-HEADER_BG = (35, 55, 95)
+LIGHT_BG = (255, 255, 255)
+LIGHT_FG = (0, 0, 0)
+LIGHT_BORDER = (0, 0, 0)
+HEADER_BG = (255, 255, 255)
 
 
 def font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
-    candidates = [
-        r"C:\Windows\Fonts\consola.ttf",
-        r"C:\Windows\Fonts\consolab.ttf" if bold else r"C:\Windows\Fonts\consola.ttf",
-        r"C:\Windows\Fonts\segoeui.ttf",
-        r"C:\Windows\Fonts\arial.ttf",
-    ]
     if bold:
         candidates = [
-            r"C:\Windows\Fonts\consolab.ttf",
+            r"C:\Windows\Fonts\timesbd.ttf",
             r"C:\Windows\Fonts\arialbd.ttf",
-            r"C:\Windows\Fonts\segoeuib.ttf",
-        ] + candidates
+            r"C:\Windows\Fonts\times.ttf",
+        ]
+    else:
+        candidates = [
+            r"C:\Windows\Fonts\times.ttf",
+            r"C:\Windows\Fonts\arial.ttf",
+            r"C:\Windows\Fonts\calibri.ttf",
+        ]
     for path in candidates:
         try:
             return ImageFont.truetype(path, size)
@@ -57,61 +51,46 @@ def save(img: Image.Image, name: str) -> Path:
     return path
 
 
-def terminal(lines: list[str], title: str, width: int = 1100, line_h: int = 22) -> Image.Image:
-    pad = 24
-    header_h = 42
+def terminal(lines: list[str], title: str, width: int = 1100, line_h: int = 20) -> Image.Image:
+    pad = 16
+    header_h = 36
     height = header_h + pad * 2 + line_h * max(len(lines), 8)
     img = Image.new("RGB", (width, height), BG)
     draw = ImageDraw.Draw(img)
-    draw.rectangle([0, 0, width, header_h], fill=(40, 42, 55))
-    draw.ellipse([14, 14, 28, 28], fill=RED)
-    draw.ellipse([36, 14, 50, 28], fill=YELLOW)
-    draw.ellipse([58, 14, 72, 28], fill=GREEN)
-    draw.text((90, 12), title, fill=DIM, font=font(16))
-    y = header_h + pad
-    f = font(16)
+    draw.rectangle([0, 0, width - 1, height - 1], outline=FG, width=1)
+    draw.text((pad, 10), title, fill=FG, font=font(14, bold=True))
+    draw.line([(pad, header_h - 4), (width - pad, header_h - 4)], fill=FG, width=1)
+    y = header_h + 8
+    f = font(13)
     for line in lines:
-        color = FG
-        if line.startswith("$") or line.startswith("PS>"):
-            color = GREEN
-        elif "error" in line.lower() or "denied" in line.lower() or "failed" in line.lower():
-            color = RED
-        elif "WARN" in line or "warning" in line.lower():
-            color = YELLOW
-        elif line.startswith("#") or line.startswith("//"):
-            color = DIM
-        draw.text((pad, y), line[:120], fill=color, font=f)
+        draw.text((pad, y), line[:120], fill=FG, font=f)
         y += line_h
-    # watermark footer
-    draw.text((pad, height - 20), f"evidence · {PREFIX}", fill=DIM, font=font(12))
     return img
 
 
 def console_panel(title: str, rows: list[tuple[str, str]], subtitle: str = "") -> Image.Image:
-    width, row_h, header_h = 1100, 36, 70
-    height = header_h + 50 + row_h * max(len(rows), 4) + 40
+    width, row_h, header_h = 1100, 32, 48
+    height = header_h + 24 + row_h * max(len(rows), 4) + 24
     img = Image.new("RGB", (width, height), LIGHT_BG)
     draw = ImageDraw.Draw(img)
-    draw.rectangle([0, 0, width, header_h], fill=HEADER_BG)
-    draw.text((24, 16), title, fill=WHITE, font=font(22, bold=True))
+    draw.rectangle([0, 0, width - 1, height - 1], outline=FG, width=1)
+    draw.text((16, 12), title, fill=FG, font=font(14, bold=True))
     if subtitle:
-        draw.text((24, 44), subtitle, fill=(180, 200, 230), font=font(14))
-    y = header_h + 20
-    draw.rectangle([20, y, width - 20, height - 30], outline=LIGHT_BORDER, width=2)
-    y += 12
+        draw.text((16, 30), subtitle, fill=FG, font=font(11))
+    y = header_h + 8
     for left, right in rows:
-        draw.text((36, y), left, fill=LIGHT_FG, font=font(15, bold=True))
-        draw.text((420, y), right, fill=(50, 70, 110), font=font(15))
+        draw.text((16, y), left, fill=FG, font=font(12, bold=True))
+        draw.text((360, y), right, fill=FG, font=font(12))
         y += row_h
-        draw.line([(36, y - 6), (width - 36, y - 6)], fill=(230, 232, 238))
-    draw.text((24, height - 24), f"AWS · {PREFIX}", fill=(120, 120, 130), font=font(12))
+        draw.line([(16, y - 4), (width - 16, y - 4)], fill=(180, 180, 180), width=1)
     return img
 
 
 def section_banner(text: str) -> Image.Image:
-    img = Image.new("RGB", (1100, 80), HEADER_BG)
+    img = Image.new("RGB", (1100, 56), BG)
     draw = ImageDraw.Draw(img)
-    draw.text((30, 24), text, fill=WHITE, font=font(26, bold=True))
+    draw.rectangle([0, 0, 1099, 55], outline=FG, width=1)
+    draw.text((16, 16), text, fill=FG, font=font(16, bold=True))
     return img
 
 
