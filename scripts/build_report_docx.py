@@ -53,12 +53,11 @@ def set_doc_defaults(doc: Document) -> None:
         hs.font.bold = True
         hs.font.color.rgb = BLACK
         hs.font.italic = False
-        try:
-            hs._element.rPr.rFonts.set(qn("w:ascii"), FONT)
-            hs._element.rPr.rFonts.set(qn("w:hAnsi"), FONT)
-            hs._element.rPr.rFonts.set(qn("w:eastAsia"), FONT)
-        except Exception:
-            pass
+        rpr = getattr(hs._element, "rPr", None)
+        if rpr is not None and hasattr(rpr, "rFonts"):
+            rpr.rFonts.set(qn("w:ascii"), FONT)
+            rpr.rFonts.set(qn("w:hAnsi"), FONT)
+            rpr.rFonts.set(qn("w:eastAsia"), FONT)
 
 
 def add_screenshot_block(doc: Document, title: str, how: str, explanation: str, evidence_file: str) -> None:
@@ -142,9 +141,7 @@ def build() -> None:
 
     # --- 1 Variant ---
     doc.add_heading("1. Variant applied", level=1)
-    doc.add_paragraph(
-        "Every row below is applied in code. After deploy, add a screenshot proving it where noted."
-    )
+    doc.add_paragraph("Every row below is applied in code. After deploy, add a screenshot proving it where noted.")
     add_table(
         doc,
         ["Field", "My value", "Where applied"],
@@ -195,7 +192,10 @@ def build() -> None:
 
     doc.add_heading("2.3 ADRs (≥ 4)", level=2)
     for adr, summary in [
-        ("ADR-001 Single NAT instance", "NAT Gateway ~$32/mo exceeds $15 budget → one t3.micro NAT (Free Tier); AZ SPOF accepted for lab."),
+        (
+            "ADR-001 Single NAT instance",
+            "NAT Gateway ~$32/mo exceeds $15 budget → one t3.micro NAT (Free Tier); AZ SPOF accepted for lab.",
+        ),
         ("ADR-002 MySQL async GTID", "Primary+replica; RPO via 15-min mysqldump; hourly EBS snapshots."),
         ("ADR-003 k3s on ASG", "Variant cluster type; HPA 60% + ASG target tracking for spiky traffic."),
         ("ADR-004 Self-signed TLS on ALB", "No custom domain → ACM import; browser warning expected."),
@@ -408,7 +408,9 @@ def build() -> None:
         "Live timed promote was not re-run after teardown — reconstructible from IaC + replica GTID (Seconds_Behind=0 when healthy).",
         f"{PREFIX}-failover-timing.png",
     )
-    doc.add_paragraph("Self-hosted vs RDS: see comparison in REPORT.md §7 — lab/budget → self-hosted; production strict RTO → RDS Multi-AZ.")
+    doc.add_paragraph(
+        "Self-hosted vs RDS: see comparison in REPORT.md §7 — lab/budget → self-hosted; production strict RTO → RDS Multi-AZ."
+    )
 
     # --- 8 IAM ---
     doc.add_heading("8. Identity and secrets", level=1)

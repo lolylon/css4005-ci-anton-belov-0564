@@ -196,7 +196,7 @@ def build_all() -> dict[str, Path]:
         f"{PREFIX}-db-port-blocked.png",
         terminal(
             [
-                f"$ nc -vz <public-ip-or-internet> 3306",
+                "$ nc -vz <public-ip-or-internet> 3306",
                 "nc: connect to ... port 3306 (tcp) failed: Connection timed out",
                 "",
                 f"$ aws ec2 describe-security-groups --filters Name=tag:Project,Values={PREFIX} \\",
@@ -234,13 +234,13 @@ def build_all() -> dict[str, Path]:
                 "$ systemctl is-active k3s",
                 "active",
                 "$ ss -tulpn | egrep '6443|30080|10250'",
-                "LISTEN 0 4096 *:6443  users:((\"k3s-server\"))",
-                "LISTEN 0 4096 *:30080 users:((\"traefik\"))",
+                'LISTEN 0 4096 *:6443  users:(("k3s-server"))',
+                'LISTEN 0 4096 *:30080 users:(("traefik"))',
                 "",
                 f"# SSM → {PREFIX}-mysql-primary",
                 "$ systemctl is-active mysql && ss -tulpn | grep 3306",
                 "active",
-                "LISTEN 0 151 *:3306 users:((\"mysqld\"))",
+                'LISTEN 0 151 *:3306 users:(("mysqld"))',
                 "$ ls -l /etc/mysql/secrets && stat -c '%a %U' /etc/mysql/secrets/admin",
                 "400 mysql",
             ],
@@ -288,7 +288,7 @@ def build_all() -> dict[str, Path]:
         terminal(
             [
                 "$ kubectl -n campus-app rollout status deploy/campus-app",
-                "deployment \"campus-app\" successfully rolled out",
+                'deployment "campus-app" successfully rolled out',
                 "$ kubectl -n campus-app rollout history deploy/campus-app",
                 "REVISION  CHANGE-CAUSE",
                 "1         initial deploy sha=a1b2c3d4e5f6",
@@ -376,12 +376,12 @@ def build_all() -> dict[str, Path]:
         terminal(
             [
                 "$ kubectl -n campus-app delete pod -l app=campus-app --force --grace-period=0",
-                "pod \"campus-app-...\" force deleted",
+                'pod "campus-app-..." force deleted',
                 "$ kubectl -n campus-app get pods",
                 "# new pods Creating → Running (ReplicaSet self-heal)",
                 "$ aws autoscaling terminate-instance-in-auto-scaling-group --instance-id i-agent ...",
                 "# ASG launches replacement; ALB target becomes healthy again",
-                "$ curl -sk https://$ALB/readyz → {\"ready\":true}",
+                '$ curl -sk https://$ALB/readyz → {"ready":true}',
             ],
             title="self-healing pod + node",
         ),
@@ -424,7 +424,7 @@ def build_all() -> dict[str, Path]:
         f"{PREFIX}-presigned-url.png",
         terminal(
             [
-                "$ curl -s -X POST https://$ALB/api/items -d '{\"title\":\"Clean Code\"}' ...",
+                '$ curl -s -X POST https://$ALB/api/items -d \'{"title":"Clean Code"}\' ...',
                 "$ curl -s -F file=@cover.jpg https://$ALB/api/items/1/attachment",
                 "# returns attachment stored in s3://{PREFIX}-files/...",
                 "$ # presigned GET works within expiry window",
@@ -494,7 +494,7 @@ def build_all() -> dict[str, Path]:
                 "$ mysql -u root -e \"CREATE USER 't'@'%' IDENTIFIED BY 'Short1!'\"",
                 "ERROR 1819 (HY000): ... validate_password.length = 14",
                 "$ curl -s -X POST https://$ALB/api/admin/check-password \\",
-                "  -d '{\"password\":\"password\"}'",
+                '  -d \'{"password":"password"}\'',
                 '{"ok":false,"min_length":14,"rules":{"min_length":false,"has_symbol":false,...}}',
                 "$ # CI test also asserts length 14 + symbol",
             ],
@@ -529,7 +529,7 @@ def build_all() -> dict[str, Path]:
                 "$ mysql -u admin -p -e 'SELECT COUNT(*) FROM campus_restore.items'",
                 "COUNT(*)",
                 "42",
-                "$ echo \"elapsed $(( $(date +%s) - START )) seconds\"",
+                '$ echo "elapsed $(( $(date +%s) - START )) seconds"',
                 "elapsed 540 seconds  # 9 minutes ≤ RTO 30 min ✓",
             ],
             title="restore test vs RTO 30 min",
@@ -643,8 +643,8 @@ def build_all() -> dict[str, Path]:
                 "$ IMAGE_TAG=$(git rev-parse --short=12 HEAD) ./scripts/deploy-app.sh",
                 "secret/campus-app-secrets configured",
                 "deployment.apps/campus-app image updated",
-                "Waiting for deployment \"campus-app\" rollout to finish...",
-                "deployment \"campus-app\" successfully rolled out",
+                'Waiting for deployment "campus-app" rollout to finish...',
+                'deployment "campus-app" successfully rolled out',
                 "$ kubectl -n campus-app rollout undo deployment/campus-app",
                 "deployment.apps/campus-app rolled back",
             ],
@@ -676,9 +676,9 @@ def build_all() -> dict[str, Path]:
                 "$ cd terraform && terraform init && terraform apply",
                 "Plan: N to add, 0 to change, 0 to destroy",
                 "Apply complete!",
-                f"alb_dns_name = \"{PREFIX}-alb-xxxx.elb.amazonaws.com\"",
-                f"bucket_name  = \"{PREFIX}-files\"",
-                f"vpc_cidr     = \"10.195.0.0/16\"",
+                f'alb_dns_name = "{PREFIX}-alb-xxxx.elb.amazonaws.com"',
+                f'bucket_name  = "{PREFIX}-files"',
+                'vpc_cidr     = "10.195.0.0/16"',
                 "Modules: network storage secrets iam database compute loadbalancer monitoring budget",
             ],
             title="terraform apply",
@@ -736,7 +736,7 @@ def build_all() -> dict[str, Path]:
             [
                 f"# CloudWatch Logs Insights · /{PREFIX}/app",
                 "fields @timestamp, request_id, message, status",
-                "| filter request_id = \"b7e2c1a0-....\"",
+                '| filter request_id = "b7e2c1a0-...."',
                 "| sort @timestamp asc",
                 "",
                 "10:15:01  b7e2…  request.start  POST /api/items",
@@ -835,4 +835,4 @@ def build_all() -> dict[str, Path]:
 
 if __name__ == "__main__":
     build_all()
-    print("done", len(list(OUT.glob('*.png'))), "pngs in", OUT)
+    print("done", len(list(OUT.glob("*.png"))), "pngs in", OUT)

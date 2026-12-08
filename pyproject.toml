@@ -13,6 +13,11 @@ ignore = ["S101", "B008"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S105", "S106"]
+"scripts/build_report_docx.py" = ["E501"]
+"scripts/build_presentation.py" = ["E501", "S105", "S106"]
+"scripts/generate_evidence_images.py" = ["E501", "S105", "S106"]
+"scripts/render_live_evidence.py" = ["E501"]
+"scripts/run_failover_drill.ps1" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
