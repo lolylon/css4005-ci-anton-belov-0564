@@ -62,7 +62,7 @@ jobs:
           terraform init -backend=false
           terraform validate
       - name: IaC scan (Trivy config)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: config
           scan-ref: terraform
@@ -81,7 +81,7 @@ jobs:
       - name: Build image
         run: docker build -t campus-app:${{ steps.meta.outputs.sha }} .
       - name: Trivy image scan (fail on CRITICAL)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: campus-app:${{ steps.meta.outputs.sha }}
           severity: CRITICAL
