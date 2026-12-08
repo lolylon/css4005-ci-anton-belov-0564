@@ -9,26 +9,21 @@ EV = Path(__file__).resolve().parents[1] / "docs" / "evidence"
 
 
 def fonts():
+    # CLI output keeps column alignment only in a monospace font
     try:
         return (
-            ImageFont.truetype(r"C:\Windows\Fonts\times.ttf", 14),
-            ImageFont.truetype(r"C:\Windows\Fonts\timesbd.ttf", 14),
+            ImageFont.truetype(r"C:\Windows\Fonts\consola.ttf", 14),
+            ImageFont.truetype(r"C:\Windows\Fonts\consolab.ttf", 14),
         )
     except OSError:
-        try:
-            return (
-                ImageFont.truetype(r"C:\Windows\Fonts\arial.ttf", 14),
-                ImageFont.truetype(r"C:\Windows\Fonts\arialbd.ttf", 14),
-            )
-        except OSError:
-            d = ImageFont.load_default()
-            return d, d
+        d = ImageFont.load_default()
+        return d, d
 
 
 def render(txt_name: str, png_name: str, title: str) -> None:
     f, ftitle = fonts()
     p = EV / txt_name
-    text = p.read_text(encoding="utf-8", errors="replace") if p.exists() else "(missing)"
+    text = p.read_text(encoding="utf-8-sig", errors="replace") if p.exists() else "(missing)"
     lines = text.splitlines() or [""]
     w, h = 1100, max(360, 48 + 20 * len(lines) + 24)
     img = Image.new("RGB", (w, h), (255, 255, 255))

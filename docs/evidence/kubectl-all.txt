@@ -1,4 +1,4 @@
-﻿=== NODES ===
+=== NODES ===
 NAME               STATUS   ROLES           AGE   VERSION        INTERNAL-IP     EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION           CONTAINER-RUNTIME
 ip-10-195-10-158   Ready    <none>          29m   v1.37.2+k3s1   10.195.10.158   <none>        Ubuntu 22.04.5 LTS   6.8.0-1069-aws (amd64)   containerd://2.3.7-k3s1
 ip-10-195-10-160   Ready    control-plane   31m   v1.37.2+k3s1   10.195.10.160   <none>        Ubuntu 22.04.5 LTS   6.8.0-1069-aws (amd64)   containerd://2.3.7-k3s1

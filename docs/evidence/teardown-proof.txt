@@ -1,4 +1,4 @@
-﻿=== TEARDOWN PROOF 2026-11-13T16:03:36.4523675+05:00 ===
+=== TEARDOWN PROOF 2026-11-13T16:03:36.4523675+05:00 ===
 
 PS> aws ec2 describe-instances --filters Name=tag:Project,Values=ci-anton-belov-0564 Name=instance-state-name,Values=running,pending,stopped --query Reservations[].Instances[].[InstanceId,State.Name,Tags[?Key==`Name`].Value|[0]] --output table
 (empty — no running/stopped instances)

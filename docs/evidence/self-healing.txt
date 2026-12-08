@@ -1,4 +1,4 @@
-﻿Success	Completed 2.4 KiB/2.4 KiB (55.8 KiB/s) with 1 file(s) remaining
+Success	Completed 2.4 KiB/2.4 KiB (55.8 KiB/s) with 1 file(s) remaining
 download: s3://ci-anton-belov-0564-files/build/drill1.sh to ../../../../tmp/drill1.sh
 DRILL_START=2026-11-13T10:36:41Z
 === BEFORE ===
