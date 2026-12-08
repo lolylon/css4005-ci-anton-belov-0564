@@ -1,0 +1,14 @@
+# Accepted lab / assignment risks (documented in REPORT.md and ADRs).
+# Public HTTPS ALB is required so the app is reachable for drills.
+AVD-AWS-0053
+
+# Nodes/DB need outbound via NAT for apt, ECR, Secrets Manager, backups.
+# Tightening to explicit prefixes would break bootstrap under $15 budget.
+AVD-AWS-0104
+
+# SSE-S3 AES256 is intentional; CMK would add KMS cost against the $15 budget.
+AVD-AWS-0132
+
+# SNS uses plaintext under $15 budget (email alerts only; no CMK).
+AVD-AWS-0095
+AVD-AWS-0136

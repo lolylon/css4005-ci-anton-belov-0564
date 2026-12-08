@@ -9,8 +9,9 @@ variable "tg_arn_suffix" { type = string }
 variable "mysql_primary_id" { type = string }
 
 resource "aws_sns_topic" "alerts" {
-  name = "${var.resource_prefix}-alerts"
-  tags = { Name = "${var.resource_prefix}-alerts" }
+  kms_master_key_id = "alias/aws/sns"
+  name              = "${var.resource_prefix}-alerts"
+  tags              = { Name = "${var.resource_prefix}-alerts" }
 }
 
 resource "aws_sns_topic_subscription" "email" {

@@ -34,7 +34,7 @@ resource "aws_subnet" "public_a" {
   vpc_id                  = aws_vpc.this.id
   cidr_block              = local.public_a_cidr
   availability_zone       = local.az_a
-  map_public_ip_on_launch = true
+  map_public_ip_on_launch = false
   tags = {
     Name = "${var.resource_prefix}-public-a"
     Tier = "public"
@@ -45,7 +45,7 @@ resource "aws_subnet" "public_b" {
   vpc_id                  = aws_vpc.this.id
   cidr_block              = local.public_b_cidr
   availability_zone       = local.az_b
-  map_public_ip_on_launch = true
+  map_public_ip_on_launch = false
   tags = {
     Name = "${var.resource_prefix}-public-b"
     Tier = "public"
@@ -287,6 +287,16 @@ resource "aws_instance" "nat" {
   iam_instance_profile        = aws_iam_instance_profile.nat.name
   associate_public_ip_address = true
   source_dest_check           = false
+
+  root_block_device {
+    volume_type = "gp3"
+    encrypted   = true
+  }
+
+  metadata_options {
+    http_tokens                 = "required"
+    http_put_response_hop_limit = 2
+  }
 
   # cloud-init: shebang at column 0. Use $ not $$ — Terraform only interpolates ${...};
   # $$ becomes literal $$ and bash treats $$ as PID (breaks $(...) ).

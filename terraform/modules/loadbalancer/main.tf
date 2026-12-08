@@ -29,11 +29,12 @@ resource "aws_acm_certificate" "alb" {
 }
 
 resource "aws_lb" "app" {
-  name               = "${var.resource_prefix}-alb"
-  internal           = false
-  load_balancer_type = "application"
-  security_groups    = [var.sg_alb_id]
-  subnets            = var.public_subnet_ids
+  name                       = "${var.resource_prefix}-alb"
+  internal                   = false
+  load_balancer_type         = "application"
+  security_groups            = [var.sg_alb_id]
+  subnets                    = var.public_subnet_ids
+  drop_invalid_header_fields = true
 
   tags = { Name = "${var.resource_prefix}-alb" }
 }
