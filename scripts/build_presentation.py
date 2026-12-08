@@ -761,9 +761,9 @@ def build():
         Inches(3.2),
         [
             "All variant parameters are applied in code",
-            "Drills passed: self-healing, drain, zone, HPA, restore, alarms",
-            "Backups every 15 min, restore took 2 s against a 30 min RTO",
-            "Stack destroyed after testing to stay in budget",
+            "Drills passed: self-healing, drain, zone, HPA, restore, alarms, failover",
+            "Failover promote timed at 122 s; restore 2 s — both under 30 min RTO",
+            "Backups every 15 min (RPO); stack destroyed after testing for budget",
         ],
         size=20,
     )

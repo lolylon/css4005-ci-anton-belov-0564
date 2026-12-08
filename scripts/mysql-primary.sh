@@ -73,12 +73,11 @@ fi
 sed -i 's/^bind-address.*/bind-address = 0.0.0.0/' /etc/mysql/mysql.conf.d/mysqld.cnf || true
 sed -i 's/^mysqlx-bind-address.*/mysqlx-bind-address = 0.0.0.0/' /etc/mysql/mysql.conf.d/mysqld.cnf || true
 
+# GTID cannot jump straight to ON on a fresh MySQL 8 — enable stepwise after first start.
 cat >/etc/mysql/mysql.conf.d/zz-primary.cnf <<EOF
 [mysqld]
 server-id=1
 bind-address=0.0.0.0
-gtid_mode=ON
-enforce_gtid_consistency=ON
 log_bin=mysql-bin
 binlog_format=ROW
 binlog_expire_logs_seconds=604800
@@ -92,6 +91,15 @@ validate_password_special_char_count=1
 EOF
 
 systemctl enable mysql
+systemctl restart mysql
+for i in $(seq 1 60); do mysqladmin ping --silent && break; sleep 2; done
+
+mysql -u root -e "SET GLOBAL enforce_gtid_consistency=ON; SET GLOBAL gtid_mode=OFF_PERMISSIVE; SET GLOBAL gtid_mode=ON_PERMISSIVE; SET GLOBAL gtid_mode=ON;"
+cat >/etc/mysql/mysql.conf.d/zz-primary-gtid.cnf <<EOF
+[mysqld]
+gtid_mode=ON
+enforce_gtid_consistency=ON
+EOF
 systemctl restart mysql
 for i in $(seq 1 60); do mysqladmin ping --silent && break; sleep 2; done
 

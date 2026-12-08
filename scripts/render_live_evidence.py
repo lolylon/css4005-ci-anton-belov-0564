@@ -59,6 +59,7 @@ def main() -> None:
         ("budget.json", "budget.png", "AWS Budget $15"),
         ("mysql-status.txt", "mysql-replica-status.png", "MySQL status"),
         ("s3-listing.txt", "backup-s3.png", "S3 bucket listing"),
+        ("failover-timing.txt", "ci-anton-belov-0564-failover-timing.png", "MySQL failover drill (timed)"),
     ]
     for a, b, c in pairs:
         render(a, b, c)

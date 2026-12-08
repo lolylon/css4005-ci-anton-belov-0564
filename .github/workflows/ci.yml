@@ -132,5 +132,10 @@ jobs:
           chmod +x scripts/deploy-app.sh scripts/bootstrap-state.sh
           ./scripts/deploy-app.sh
       - name: Rollback hint on failure
-        if: failure() && steps.aws.outputs.skip != 'true'
-        run: echo "Rollback: kubectl -n campus-app rollout undo deployment/campus-app"
+        if: failure()
+        run: |
+          if [ "${{ steps.aws.outputs.skip }}" = "true" ]; then
+            echo "Deploy was skipped (no AWS_ROLE_ARN); nothing to roll back."
+            exit 0
+          fi
+          echo "Rollback: kubectl -n campus-app rollout undo deployment/campus-app"

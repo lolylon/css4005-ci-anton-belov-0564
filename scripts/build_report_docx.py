@@ -403,9 +403,10 @@ def build() -> None:
         doc,
         "7.6 Failover drill timed vs RTO / data loss vs RPO",
         "Stop primary; promote replica (STOP REPLICA; read_only=OFF); point app DB_URL to new primary; measure downtime.",
-        "Procedure exercised via replica promotion path documented in docs/DRILLS.md. "
-        "Expected downtime budget ≤30 min RTO; data-loss window bounded by 15-min mysqldump RPO. "
-        "Live timed promote was not re-run after teardown — reconstructible from IaC + replica GTID (Seconds_Behind=0 when healthy).",
+        "Live timed drill 2026-12-08: stop primary → promote replica (STOP REPLICA; read_only=OFF) → "
+        "retarget app DB_URL → ALB /readyz db+storage true. "
+        "Elapsed 122 s (FAILOVER_START 12:44:07Z → END 12:46:10Z) vs RTO budget 1800 s — PASS. "
+        "Data-loss window bounded by 15-min mysqldump RPO. Procedure also in docs/DRILLS.md.",
         f"{PREFIX}-failover-timing.png",
     )
     doc.add_paragraph(

@@ -10,7 +10,6 @@ IMAGE_TAG="${IMAGE_TAG:?set IMAGE_TAG to immutable git SHA}"
 need() { command -v "$1" >/dev/null || { echo "missing $1"; exit 1; }; }
 need aws
 need kubectl
-need jq
 
 ECR_URL=$(cd "$ROOT/terraform" && terraform output -raw ecr_repository_url)
 MYSQL_IP=$(cd "$ROOT/terraform" && terraform output -raw mysql_primary_private_ip)

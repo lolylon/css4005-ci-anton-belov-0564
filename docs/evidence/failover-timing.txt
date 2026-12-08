@@ -1,0 +1,31 @@
+﻿FAILOVER_START=2026-12-08T12:44:07Z
+primary=i-074477574bfb5fb76 ip=10.195.20.132
+replica=i-0958cbc2447b2d477 ip=10.195.21.59
+k3s_server=i-01a9b0c0280dd81a8
+marker_insert:
+
+primary_stop_requested=2026-12-08T12:44:38Z
+wait_primary state=stopping t=10s
+wait_primary state=stopping t=20s
+wait_primary state=stopping t=30s
+wait_primary state=stopped t=40s
+promote:
+Variable_name	Value read_only	OFF super_read_only	OFF PROMOTE_OK 
+app_retarget:
+
+FAILOVER_END=2026-12-08T12:46:10Z
+elapsed_seconds=122 (RTO limit 1800)
+FAILOVER_RTO_PASS
+data_loss_window_bound_minutes=15 (mysqldump RPO)
+
+verify_write:
+Variable_name	Value read_only	OFF super_read_only	OFF WRITE_OK 
+
+app_retarget:
+
+
+post_failover_alb_readyz={"ready":true,"checks":{"db":true,"storage":true}}
+post_failover_alb_healthz={"status":"ok"}
+post_failover_note=primary stopped; replica promoted read_only=OFF; app DB_URL host=10.195.21.59; app_rw grants recreated on promote; RTO elapsed_seconds=122 PASS vs 1800
+target_health:
+TARGETHEALTHDESCRIPTIONS	30080 ADMINISTRATIVEOVERRIDE	No override is currently active on target	AdministrativeOverride.NoOverride	no_override TARGET	i-0170c0c5c7dcb4df8	30080 TARGETHEALTH	healthy TARGETHEALTHDESCRIPTIONS	30080 ADMINISTRATIVEOVERRIDE	No override is currently active on target	AdministrativeOverride.NoOverride	no_override TARGET	i-075b131727ae46327	30080 TARGETHEALTH	healthy TARGETHEALTHDESCRIPTIONS	30080 ADMINISTRATIVEOVERRIDE	No override is currently active on target	AdministrativeOverride.NoOverride	no_override TARGET	i-01a9b0c0280dd81a8	30080 TARGETHEALTH	healthy
