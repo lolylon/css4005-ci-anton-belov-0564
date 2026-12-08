@@ -77,12 +77,8 @@ def add_screenshot_block(doc: Document, title: str, how: str, explanation: str, 
         pic.alignment = WD_ALIGN_PARAGRAPH.CENTER
         run = pic.add_run()
         run.add_picture(str(evidence_path), width=Cm(14))
-        cap = doc.add_paragraph()
-        cr = cap.add_run(f"Figure: docs/evidence/{evidence_file}")
-        set_run_font(cr, size_pt=10)
-        style_paragraph(cap, size_pt=10, center=True)
     else:
-        miss = doc.add_paragraph(f"[screenshot missing: docs/evidence/{evidence_file}]")
+        miss = doc.add_paragraph("(screenshot missing)")
         style_paragraph(miss)
 
     p = doc.add_paragraph()
