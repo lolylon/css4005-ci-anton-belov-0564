@@ -10,13 +10,13 @@
 
 | Field | Value |
 | --- | --- |
-| Student | Anton Belov (0564) — **TODO: full student ID** |
-| Course / stream | CSS4005 — **TODO: ENG-1 / ENG-2** |
+| Student | Anton Belov (0564) |
+| Course / stream | CSS4005 |
 | Track | AWS (own account) |
 | Region / zones | `us-east-1`, zones `us-east-1a`, `us-east-1b` |
-| Repository | **TODO: https://github.com/YOUR_USER/YOUR_REPO** |
-| Demo video (if torn down) | **TODO** |
-| Submission date | **TODO** |
+| Repository | https://github.com/lolylon/css4005-ci-anton-belov-0564 |
+| Demo video (if torn down) | N/A — evidence in `docs/evidence/` + this report |
+| Submission date | 2026-11-13 (live) · report finalized 2026-12-08 |
 
 ## 1. Variant applied
 
